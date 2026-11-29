@@ -19,6 +19,8 @@
 
 ## Outage and unfinished acceptance
 
+Update, 2026-11-28 Toronto (2026-11-29 UTC): the user authorized the $5/month Neon limit increase and its console now shows 250 compute hours. The website restarted successfully, with real Google login, authenticated billing view and refresh-persistent session verified. The affected account is enabled and its supplied password matches the stored hash in a read-only check. A private PostgreSQL backup completed with 25 table-data entries and readable archive contents; a full restore rehearsal was not performed. The quota-pause and no-authorization statements below describe the earlier outage, not the current state. Device Key recovery remains separate; no revoked Key was re-enabled.
+
 Neon paused the website account database at 110.04 CU-hours against its 100 CU-hour allowance. No paid plan was authorized or purchased. The public homepage, documentation, console shell and static downloads are served independently; login and account operations still require the paused database. The public console must not be described as restored login merely because its shell returns HTTP 200.
 
 The once-per-minute credential cleanup SQL was replaced with deadline/event scheduling and failure backoff in website commit 77aec42. The old polling was sufficient to keep a scale-to-zero database awake; it does not by itself quantify every CU-hour. Startup retry is five minutes. No complete current website database backup was available for a safe immediate migration.
