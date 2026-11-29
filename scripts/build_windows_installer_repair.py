@@ -8,6 +8,22 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[1]
 VERSION='2026112901'
 
+def build_login_repair(output):
+    source=ROOT/'integrations/windows-codex'
+    output.parent.mkdir(parents=True,exist_ok=True)
+    with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
+        z.writestr('TokenBots/repair-login.cmd',(source/'repair-login.cmd').read_text().replace('\n','\r\n').encode('ascii'))
+        z.write(source/'native-menu/repair-login.ps1','TokenBots/native-menu/repair-login.ps1')
+        z.writestr('TokenBots/使用说明.txt',('TokenBots Windows 登录修复 '+VERSION+'\n\n'
+            '完整解压后双击 repair-login.cmd。无需原安装包，无需重新下载客户端。\n'
+            '先保存任务并退出 TokenBots Codex。工具保留原 Key、模型、项目与对话；仅在原 Key 有效且配置不一致时备份并修复接入凭据。\n'
+            '若显示 key_rejected，工具会打开官网并定位对应 Key；登录原账户后，只在误停用时点击该行的“恢复此 Key”。\n'
+            '然后再次运行 repair-login.cmd，并从原来的 TokenBots Codex 快捷方式启动。\n'
+            '反馈时只需 Result、Fingerprint 或 native-menu/TokenBots-login-report.json；报告不含完整 Key 或聊天内容。\n').encode('utf-8-sig'))
+    digest=hashlib.sha256(output.read_bytes()).hexdigest()
+    output.with_suffix(output.suffix+'.sha256').write_text(digest+'  '+output.name+'\n')
+    print(f'{output.name} {output.stat().st_size} bytes SHA256 {digest}')
+
 def build(output):
     source=ROOT/'integrations/windows-codex'
     readme='''TokenBots Windows 安装修复 2026112901
@@ -51,3 +67,4 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,default=ROOT/'delivery'/f'TokenBots-Windows-Installer-Repair-{VERSION}.zip')
     build(parser.parse_args().output)
+    build_login_repair(ROOT/'delivery'/f'TokenBots-Windows-Login-Repair-{VERSION}.zip')

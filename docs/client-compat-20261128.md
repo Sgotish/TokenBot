@@ -1,5 +1,7 @@
 # Client compatibility and website recovery — 2026-11-28
 
+Follow-up: Windows repair and signed OTA `2026112901` are published. See [Windows login recovery](windows-login-repair-20261128.md) for the passing Windows acceptance, original-Key recovery flow, actual public downloads and the still-pending customer device fingerprint.
+
 ## Deployed core changes
 
 - Preserve registry pool objects for metadata-only edits so active requests are not incorrectly rejected after a Key/status refresh. Disabled credentials still reject immediately.
