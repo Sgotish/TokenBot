@@ -41,6 +41,8 @@ test('native bridge restricts origins, paths, redirects and credentials', async 
     const detail = await unauthorized.json();
     assert.equal(detail.code, 'access_key_rejected');
     assert.match(detail.error, /Key/);
+    assert.match(detail.recovery.fingerprint, /^[a-f0-9]{16}$/);
+    assert.equal(detail.recovery.url, 'https://tokenbots.top/console#setup&recover='+detail.recovery.fingerprint);
     assert(!JSON.stringify(detail).includes(config.key));
     rejected = false;
     redirect = true;

@@ -133,7 +133,7 @@ class SiteControlTests(unittest.TestCase):
         source=Path(__file__).resolve().parents[1]
         for rel in ['integrations/codex-client/dist/tokenbots.cjs','integrations/codex-client/node_modules/smol-toml/LICENSE']:
             dest=self.root/rel;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text('packaging fixture')
-        for rel in ['integrations/windows-codex/setup.ps1.template','integrations/windows-codex/install-native.cmd','integrations/model-catalog/codex-models.json']:
+        for rel in ['integrations/windows-codex/setup.ps1.template','integrations/windows-codex/install-native.cmd','integrations/windows-codex/repair-login.cmd','integrations/model-catalog/codex-models.json']:
             dest=self.root/rel;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(source/rel,dest)
         shutil.copytree(source/'integrations/windows-codex/native-menu',self.root/'integrations/windows-codex/native-menu')
         a=self.issue(self.a)
@@ -143,6 +143,8 @@ class SiteControlTests(unittest.TestCase):
             self.assertIn('gpt-6.2-astra', [m['slug'] for m in catalog['models']])
             self.assertEqual(json.loads(z.read('TokenBots/access.json'))['key'],a['api_key'])
             self.assertIn('TokenBots/install-native.cmd',z.namelist())
+            self.assertIn('TokenBots/repair-login.cmd',z.namelist())
+            self.assertIn('TokenBots/native-menu/repair-login.ps1',z.namelist())
             self.assertIn('TokenBots/repair-long-session.cmd',z.namelist())
             self.assertIn('TokenBots/native-menu/repair-long-session.ps1',z.namelist())
             self.assertIn('TokenBots/native-menu/get-package.ps1',z.namelist())

@@ -14,7 +14,10 @@ jobs:
           python-version: '3.13'
       - name: Native cmd paths and interrupted downloads (PowerShell 5.1)
         shell: powershell
-        run: python -m unittest discover -s tests -p test_windows_installer.py -v
+        run: |
+          python -m unittest discover -s tests -p test_windows_installer.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_windows_login_repair.py -v
       - name: Prepare pinned official package using repaired installer
         shell: powershell
         run: |

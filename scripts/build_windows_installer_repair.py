@@ -6,13 +6,19 @@ from pathlib import Path
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='2026112701'
+VERSION='2026112901'
 
 def build(output):
     source=ROOT/'integrations/windows-codex'
-    readme='''TokenBots Windows 安装修复 2026112701
+    readme='''TokenBots Windows 安装修复 2026112901
 
 此包不含账号、密码或 API Key。用于修复原专属安装包，不能单独完成账号配置。
+已经安装但出现 401：完整解压后，直接运行 repair-login.cmd，无需原安装包，也无需重新下载 1 GB 客户端。
+工具读取本机已安装的配置，显示不含密钥的标识，并定位官网对应 Key；若误停用，在官网登录后恢复原 Key。
+Key 有效时，工具会备份并修复原对话目录里的接入凭据。请先保存任务并退出 Codex。不会更换 Key、删除项目或对话。
+运行后可反馈 TokenBots-login-report.json（位于 native-menu 目录）；报告不含完整 Key、密码、邮箱或会话内容。
+
+需要修复安装器时：
 1. 先关闭报错的安装窗口，不删除已安装的应用或对话。
 2. 完整解压本 ZIP，把其中 TokenBots 文件夹里的内容复制到原来的 TokenBots 安装文件夹，选择替换同名文件。
    完成后 install-native.cmd、setup.ps1、native-menu 文件夹须在同一级；保留原来的 setup.ps1 和 native-menu/native-access.json。
@@ -33,6 +39,7 @@ def build(output):
         z.write(ROOT/'integrations/model-catalog/codex-models.json','TokenBots/native-menu/codex-models.json')
         z.writestr('TokenBots/安装说明.txt',readme.encode('utf-8-sig'))
         z.writestr('TokenBots/install-native.cmd',(source/'install-native.cmd').read_text().replace('\n','\r\n').encode('ascii'))
+        z.writestr('TokenBots/repair-login.cmd',(source/'repair-login.cmd').read_text().replace('\n','\r\n').encode('ascii'))
         for p in sorted((source/'native-menu').iterdir()):
             if p.suffix in ('.ps1','.js','.cjs') or p.name=='desktop-release.json':
                 z.write(p,'TokenBots/native-menu/'+p.name)
