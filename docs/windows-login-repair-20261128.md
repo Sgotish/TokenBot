@@ -22,9 +22,9 @@ Public login repair: 3,764 bytes, SHA256 `d1d171bbf600e60fc5b0545d94f716237332fe
 
 Public installer repair: 173,918 bytes, SHA256 `e1e24e4f6a16341b4edab59f349adae89b2ec74160fab5cbd305436e996d216a`.
 
-## Remaining customer acceptance
+## Customer acceptance
 
-The affected account remains enabled with 30 active / 100 lifetime Keys allowed. Its precise Windows Key has not yet been identified; four Keys were previously disabled. No disabled customer Key was restored in this release. The user confirmed the customer can run the tool and has been given its download URL; their `Result` and `Fingerprint` are still required to close their specific 401 incident.
+The user subsequently confirmed the Windows 401 is resolved and was caused by the wrong Key being entered. This is customer-reported acceptance; no device fingerprint or independent post-repair model trace was supplied. No disabled customer Key was restored in this release. The account remains enabled with 30 active / 100 lifetime Keys allowed.
 
 The 6.2 model catalog and native Goal/Scheduled/Show Pet controls are available in this release. This does not assert complete parity with every official cloud connector entitlement or a newer unreviewed desktop binary. Existing Linux version `2026112801` remains current and its public bytes were reverified.
 
