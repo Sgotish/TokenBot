@@ -149,6 +149,7 @@ class SiteControlTests(unittest.TestCase):
             self.assertIn('TokenBots/native-menu/repair-long-session.ps1',z.namelist())
             self.assertIn('TokenBots/native-menu/get-package.ps1',z.namelist())
             release=json.loads(z.read('TokenBots/native-menu/desktop-release.json'))
+            self.assertIn('安装器 '+str(release['version']),z.read('TokenBots/README.txt').decode('utf-8-sig'))
             self.assertEqual(release['architectures']['x64']['applicationVersion'],'26.1111.21308')
             self.assertIn('remote_compaction = "v2"',z.read('TokenBots/setup.ps1').decode('utf-8-sig'))
             launch=z.read('TokenBots/install-native.cmd').decode()

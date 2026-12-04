@@ -244,6 +244,8 @@ class SiteControl:
 
     def package(self,cid,key):
         output=io.BytesIO()
+        release=json.loads((self.root/'integrations/windows-codex/native-menu/desktop-release.json').read_text())
+        installer_version=str(release['version'])
         access={'key':key,'label':'TokenBots '+cid,'public_origin':'https://pilot.tokenbots.top',
                 'base_url':'https://pilot.tokenbots.top/v1'}
         with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as z:
@@ -270,7 +272,8 @@ class SiteControl:
             put('repair-long-session.cmd','@echo off\r\ncd /d "%~dp0"\r\necho Close TokenBots Codex before continuing. This only repairs its existing configuration.\r\npause\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File native-menu\\repair-long-session.ps1\r\nif errorlevel 1 (echo Repair failed. Keep this window; do not send your Key.)\r\npause\r\n')
             put('README.txt',('TokenBots 专属测试接入包\n\n仅给当前账户使用，包含私密 API Key。不要上传公开仓库或转发其他客户。\n'
                 'Windows 原生用量菜单：退出 Codex，完整解压后运行 install-native.cmd，随后从 TokenBots Codex 快捷方式启动。\n'
-                '安装器 2026112901：必须右键 ZIP → 全部解压；不要在压缩包内运行，也不要只把 CMD 拖到桌面。native-menu 文件夹须和 install-native.cmd 同级。\n'
+                f'安装器 {installer_version}：必须右键 ZIP → 全部解压；不要在压缩包内运行，也不要只把 CMD 拖到桌面。native-menu 文件夹须和 install-native.cmd 同级。\n'
+                '已有客户端更新模型和功能：在账号菜单检查并下载更新，保存任务，完全退出再重开。基础版本相同时不再重复下载约 1 GB；保留原 Key、项目和会话。\n'
                 '已有客户端出现 401：先运行 repair-login.cmd。工具识别原 Key，定位官网恢复入口；Key 有效时只修复原配置中的接入凭据，不换 Key、不重建项目或对话。\n'
                 '下载约 1 GB，窗口显示下载进度；中断后重开同一安装器会续传。也可用浏览器下载窗口显示的 MSIX，放到 install-native.cmd 旁边，或拖到 CMD 上安装。无需关闭安全软件。\n'
                 '已安装的 Windows 客户：用原有 Key 下载新包，退出 TokenBots 后运行 repair-long-session.cmd，只更新长会话压缩配置，不重装、不换 Key、不移动项目或历史。重开原快捷方式继续使用。\n'
