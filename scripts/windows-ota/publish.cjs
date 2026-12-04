@@ -8,7 +8,9 @@ const assets=assetsFile?JSON.parse(fs.readFileSync(assetsFile,'utf8')):undefined
 const descriptor=path.join(dir,'desktop-release.json');
 const desktopRelease=fs.existsSync(descriptor)?JSON.parse(fs.readFileSync(descriptor,'utf8')):null;
 if(desktopRelease && desktopRelease.version!==Number(version))throw Error('Desktop descriptor version mismatch');
-const payload=Buffer.from(JSON.stringify({channel:'tokenbots-windows-stable-v1',version:Number(version),files,...(assets?{assets}: {}),...(desktopRelease?{desktop:desktopRelease.architectures}:{})}));
+// Desktop metadata stays signed as desktop-release.json. Older clients can
+// bootstrap their transport without first re-downloading an unchanged MSIX.
+const payload=Buffer.from(JSON.stringify({channel:'tokenbots-windows-stable-v1',version:Number(version),files,...(assets?{assets}: {})}));
 const bytes=Buffer.from(JSON.stringify({payload:payload.toString('base64'),signature:crypto.sign(null,payload,fs.readFileSync(privatePem)).toString('base64')}));
 verify(bytes);
 if(fs.existsSync(output) && verify(fs.readFileSync(output)).version>=Number(version))throw Error('Increase release version');

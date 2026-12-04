@@ -48,7 +48,15 @@ if($LASTEXITCODE-ne 0){throw 'Candidate signature failed'}
 $asset=Get-Content -Raw (Join-Path $package 'browser-asset.json')|ConvertFrom-Json
 curl.exe --fail --silent --show-error --max-time 180 $asset.url -o (Join-Path $package 'browser-tools.zip')
 if($LASTEXITCODE-ne 0){throw 'Browser runtime download failed'}
-& (Join-Path $package 'update-existing.ps1') -AppDirectory $app
+# Exercise the previous shipped updater, without installing the new one first.
+# Downloads are the verified candidate plus its unchanged public browser asset.
+$oldUpdater=git show '659525e:integrations/windows-codex/native-menu/ota-client.cjs'
+[IO.File]::WriteAllText((Join-Path $app 'ota-client.cjs'),($oldUpdater -join "`n"),(New-Object Text.UTF8Encoding($false)))
+$node=Join-Path $app 'resources\cua_node\bin\node.exe'
+& $node tests/ota-existing-prepare.cjs $app $package
+if($LASTEXITCODE-ne 0){throw 'Previous shipped updater could not stage candidate'}
+& $node (Join-Path $app 'ota-client.cjs') apply $app
+if($LASTEXITCODE-ne 0){throw 'Previous shipped updater could not apply candidate'}
 if((Get-Content -Raw (Join-Path $ota 'installed')).Trim()-ne '2026120401'){throw 'New release was not applied'}
 if(@(Get-ChildItem (Join-Path $ota 'assets') -Filter '*.msix').Count){throw 'Same base was unnecessarily downloaded'}
 if((Get-FileHash $sentinel).Hash-ne $historyHash -or (Get-FileHash (Join-Path $profile 'auth.json')).Hash-ne $authHash){throw 'Authentication or conversation changed'}

@@ -6,6 +6,15 @@ const data=Buffer.from('synthetic signed MSIX artifact');
 const sha=crypto.createHash('sha256').update(data).digest('hex');
 const desktop={applicationVersion:'26.1111.21308',packageVersion:'26.1111.2228.0',size:data.length,sha256:sha,url:`https://pilot.tokenbots.top/downloads/ChatGPT-${process.arch}-${sha}.msix`};
 function signed(d=desktop){const payload=Buffer.from(JSON.stringify({channel:'tokenbots-windows-stable-v1',version:20,files:[{name:'apply.ps1',data:'YQ=='}],desktop:{[process.arch]:d}}));return Buffer.from(JSON.stringify({payload:payload.toString('base64'),signature:crypto.sign(null,payload,privateKey).toString('base64')}));}
+test('embedded desktop descriptor is signed, version-bound and subject to the same artifact restrictions',()=>{
+ const embedded=(version,d)=>{
+  const payload=Buffer.from(JSON.stringify({channel:'tokenbots-windows-stable-v1',version:20,files:[{name:'apply.ps1',data:'YQ=='},{name:'desktop-release.json',data:Buffer.from(JSON.stringify({version,architectures:{[process.arch]:d}})).toString('base64')}]}));
+  return Buffer.from(JSON.stringify({payload:payload.toString('base64'),signature:crypto.sign(null,payload,privateKey).toString('base64')}));
+ };
+ assert.deepEqual(ota.verify(embedded(20,desktop),publicKey).desktop[process.arch],desktop);
+ assert.throws(()=>ota.verify(embedded(19,desktop),publicKey),/version mismatch/);
+ assert.throws(()=>ota.verify(embedded(20,{...desktop,url:'https://example.test/client.msix'}),publicKey),/Invalid desktop/);
+});
 test('component update stages without downloading an already installed desktop; incomplete or older copies still download',async()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'tb-existing-desktop-'));
  const app=path.join(root,'app'),dir=path.join(app,'tokenbots-ota');

@@ -21,6 +21,19 @@ function verify(bytes, publicKey = PUBLIC_KEY) {
     if (!/^[a-z][a-z0-9-]{0,60}\.(ps1|cjs|js|json)$/.test(f.name) || names.has(f.name) || typeof f.data !== 'string') throw Error('Invalid file');
     names.add(f.name);
   }
+  // Legacy clients predownload every top-level desktop entry even when that
+  // base is already installed. The descriptor remains inside the signed file
+  // set, letting those clients apply the transport/model patch first. New
+  // clients resolve it here and still verify/hash any required base upgrade.
+  if (release.desktop === undefined) {
+    const embedded=release.files.find(f=>f.name==='desktop-release.json');
+    if(embedded){
+      const descriptor=JSON.parse(Buffer.from(embedded.data,'base64').toString('utf8'));
+      if(descriptor.version!==release.version)throw Error('Desktop descriptor version mismatch');
+      release.desktop=descriptor.architectures;
+      if(!release.desktop)throw Error('Missing desktop architectures');
+    }
+  }
   if (release.assets !== undefined) {
     if (!Array.isArray(release.assets) || release.assets.length>2) throw Error('Invalid assets');
     const assetNames=new Set();
