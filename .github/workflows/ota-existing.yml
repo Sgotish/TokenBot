@@ -1,0 +1,28 @@
+name: Windows existing-client OTA acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/windows-ota-delivery-20261204]
+jobs:
+  same-base-upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: node --test tests/windows-ota*.test.cjs tests/native-*.test.cjs
+      - name: Update an existing catalog then verify the native menu
+        shell: powershell
+        run: ./tests/windows-ota-existing.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-existing-ota
+          path: |
+            reports/ota-existing.json
+            reports/native-*

@@ -1,7 +1,8 @@
-param([Parameter(Mandatory=$true)][string]$AppDirectory)
+param([Parameter(Mandatory=$true)][string]$AppDirectory, [switch]$ExistingProfile)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force reports | Out-Null
 $appDir = (Resolve-Path $AppDirectory).Path
+if (-not $ExistingProfile) {
 $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'tokenbots-codex-home'
 New-Item -ItemType Directory -Force $env:CODEX_HOME | Out-Null
 @'
@@ -19,6 +20,7 @@ requires_openai_auth = false
 '{"electron-persisted-atom-state":{"electron:onboarding-projectless-completed":true}}' | Set-Content -Encoding ASCII (Join-Path $env:CODEX_HOME '.codex-global-state.json')
 '{"origin":"http://127.0.0.1:18791","key":"fixture-only-not-a-real-key","testOnlyLocalOrigin":true}' | Set-Content -Encoding ASCII (Join-Path $appDir 'resources\tokenbots-native.json')
 & ./integrations/windows-codex/native-menu/enable-models.ps1 -AppDirectory $appDir -ProfileDirectory $env:CODEX_HOME -CatalogPath (Join-Path $PWD 'integrations/model-catalog/codex-models.json')
+} elseif (-not $env:CODEX_HOME -or -not (Test-Path (Join-Path $env:CODEX_HOME 'config.toml'))) { throw 'Existing disposable test profile is required.' }
 $fixture = Start-Process python -ArgumentList 'tests/native_fixture_server.py' -PassThru
 $app = Start-Process (Join-Path $appDir 'ChatGPT.exe') -ArgumentList '--force-renderer-accessibility' -WorkingDirectory $appDir -RedirectStandardOutput (Join-Path $PWD 'reports\native-stdout.txt') -RedirectStandardError (Join-Path $PWD 'reports\native-stderr.txt') -PassThru
 Start-Sleep -Seconds 35

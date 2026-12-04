@@ -6,6 +6,30 @@ const data=Buffer.from('synthetic signed MSIX artifact');
 const sha=crypto.createHash('sha256').update(data).digest('hex');
 const desktop={applicationVersion:'26.1111.21308',packageVersion:'26.1111.2228.0',size:data.length,sha256:sha,url:`https://pilot.tokenbots.top/downloads/ChatGPT-${process.arch}-${sha}.msix`};
 function signed(d=desktop){const payload=Buffer.from(JSON.stringify({channel:'tokenbots-windows-stable-v1',version:20,files:[{name:'apply.ps1',data:'YQ=='}],desktop:{[process.arch]:d}}));return Buffer.from(JSON.stringify({payload:payload.toString('base64'),signature:crypto.sign(null,payload,privateKey).toString('base64')}));}
+test('component update stages without downloading an already installed desktop; incomplete or older copies still download',async()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'tb-existing-desktop-'));
+ const app=path.join(root,'app'),dir=path.join(app,'tokenbots-ota');
+ fs.mkdirSync(dir,{recursive:true});fs.mkdirSync(path.join(app,'resources'));
+ for(const f of ['.tokenbots-custom-copy','ChatGPT.exe','resources/app.asar'])fs.writeFileSync(path.join(app,f),'synthetic');
+ const ini=path.join(app,'resources','owl-app.ini');
+ fs.writeFileSync(ini,'[Owl]\r\nAppVersion='+desktop.applicationVersion+'\r\n');
+ try{
+  let requests=[];const fetcher=async url=>{requests.push(url);assert(!url.endsWith('.msix'),'same-base update must not fetch the full desktop');return new Response(signed());};
+  const checked=await ota.check(dir,publicKey,fetcher);assert.equal(checked.desktopDownloadRequired,false);
+  await ota.prepare(dir,signed(),publicKey,fetcher);
+  assert(fs.existsSync(path.join(dir,'release-20.json')));assert(!fs.existsSync(path.join(dir,'assets')));
+  assert.equal((await ota.check(dir,publicKey,fetcher)).state,'ready');
+  const download=async url=>{assert.equal(url,desktop.url);requests.push(url);return new Response(data);};
+  fs.rmSync(path.join(app,'resources','app.asar'));
+  assert.equal(ota.desktopInstalled(dir,desktop),false);await ota.prepareDesktop(dir,desktop,download);
+  assert(await ota.desktopValid(dir,desktop));
+  fs.writeFileSync(path.join(app,'resources','app.asar'),'synthetic');
+  fs.writeFileSync(ini,'AppVersion=26.1016.51333\n');
+  assert.equal(ota.desktopInstalled(dir,desktop),false);
+  fs.rmSync(path.join(dir,'assets'),{recursive:true});await ota.prepareDesktop(dir,desktop,download);
+  assert.equal(requests.filter(u=>u.endsWith('.msix')).length,2);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
 test('desktop download is bounded, integrity checked, cached and never staged on failure',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tb-desktop-download-'));
  try{

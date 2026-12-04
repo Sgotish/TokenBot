@@ -98,10 +98,11 @@ async function check(dir,key,fetcher=fetch) {
     atomic(path.join(dir,'checked.json'),bytes);
     const desktop=r.desktop?.[process.arch];
     if(r.version===installed(dir) && desktop && state(dir).desktopVersion!==desktop.applicationVersion)throw Error('Desktop version does not match release');
+    const desktopDownloadRequired=!!desktop && !desktopInstalled(dir,desktop);
     const ready=fs.existsSync(path.join(dir,'release-'+r.version+'.json')) &&
-      (r.assets||[]).every(a=>assetValid(dir,a)) && (!desktop || await desktopValid(dir,desktop));
+      (r.assets||[]).every(a=>assetValid(dir,a)) && (!desktopDownloadRequired || await desktopValid(dir,desktop));
     return saveState(dir,{state:r.version===installed(dir)?'latest':ready?'ready':'available',
-      latestVersion:r.version,latestDesktopVersion:desktop?.applicationVersion || null,lastCheckedAt:new Date().toISOString(),error:null});
+      latestVersion:r.version,latestDesktopVersion:desktop?.applicationVersion || null,desktopDownloadRequired,lastCheckedAt:new Date().toISOString(),error:null});
   } catch(e) {
     saveState(dir,{state:'error',error:'检查失败，请检查网络后重试；尚未确认最新版本。'}); throw e;
   }
@@ -128,6 +129,16 @@ function assetValid(dir,a){
   return fs.existsSync(file)&&fs.statSync(file).size===a.size&&crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')===a.sha256;
 }
 function desktopPath(dir,d){return path.join(dir,'assets',d.sha256+'.msix');}
+function desktopInstalled(dir,d){
+  // The cumulative PowerShell installer also retains this base when its actual
+  // AppVersion matches. A model/menu update must not download the same 1 GB
+  // MSIX first. Missing/incomplete copies still take the verified download path.
+  const app=path.dirname(dir);
+  try {
+    return ['.tokenbots-custom-copy','ChatGPT.exe','resources/app.asar'].every(name=>fs.statSync(path.join(app,name)).isFile()) &&
+      /^AppVersion=([^\r\n]+)\r?$/m.exec(fs.readFileSync(path.join(app,'resources','owl-app.ini'),'utf8'))?.[1]===d.applicationVersion;
+  } catch { return false; }
+}
 async function desktopValid(dir,d){
   const file=desktopPath(dir,d);
   if(!fs.existsSync(file)||fs.statSync(file).size!==d.size)return false;
@@ -136,6 +147,7 @@ async function desktopValid(dir,d){
   return hash.digest('hex')===d.sha256;
 }
 async function prepareDesktop(dir,d,fetcher=fetch){
+  if(desktopInstalled(dir,d))return;
   if(await desktopValid(dir,d))return;
   fs.mkdirSync(path.join(dir,'assets'),{recursive:true});
   const temp=desktopPath(dir,d)+'.'+crypto.randomUUID()+'.tmp';
@@ -224,5 +236,5 @@ async function main() {
   else throw Error('Unknown operation');
   });
 }
-module.exports={stage,applyLatest,verify,prepare,download,assetValid,state,check,exclusive,prepareDesktop,desktopValid};
+module.exports={stage,applyLatest,verify,prepare,download,assetValid,state,check,exclusive,prepareDesktop,desktopValid,desktopInstalled};
 if(require.main===module)main().catch(()=>{process.exitCode=1;});
