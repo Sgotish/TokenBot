@@ -18,7 +18,9 @@ experimental_bearer_token = "fixture-only-not-a-real-key"
 requires_openai_auth = false
 '@ | Set-Content -Encoding ASCII (Join-Path $profile 'config.toml')
 '{"OPENAI_API_KEY":"fixture-only-not-a-real-key"}' | Set-Content -Encoding ASCII (Join-Path $profile 'auth.json')
-'{"origin":"http://127.0.0.1:18791","key":"fixture-only-not-a-real-key","testOnlyLocalOrigin":true}' | Set-Content -Encoding ASCII (Join-Path $app 'resources\tokenbots-native.json')
+# The shipped browser installer validates the production origin locally. No
+# request is made with this synthetic key; model requests stay on loopback.
+'{"origin":"https://pilot.tokenbots.top","key":"fixture-only-not-a-real-key"}' | Set-Content -Encoding ASCII (Join-Path $app 'resources\tokenbots-native.json')
 '{"electron-persisted-atom-state":{"electron:onboarding-projectless-completed":true}}' | Set-Content -Encoding ASCII (Join-Path $profile '.codex-global-state.json')
 $sentinel=Join-Path $profile 'sessions\2026\12\04\existing-chat.jsonl'
 New-Item -ItemType Directory -Force (Split-Path $sentinel -Parent) | Out-Null
@@ -64,4 +66,7 @@ $catalog=Get-Content -Raw $oldCatalogPath|ConvertFrom-Json
 foreach($slug in @('gpt-6.2-sol','gpt-6.2-astra')){if($catalog.models.slug-notcontains $slug){throw '6.2 catalog did not reach the existing profile'}}
 if(-not([IO.File]::ReadAllText($cfg).Contains('model = "gpt-6.1-sol"'))){throw 'Existing model choice was changed'}
 @{sameBaseDownloadSkipped=$true;catalogApplied=$true;authPreserved=$true;historyPreserved=$true;customerDeviceTested=$false;release=2026120401}|ConvertTo-Json|Set-Content reports/ota-existing.json
+# Route only the usage-menu fixture to loopback after the real update completed.
+# Leave the upgraded catalog, auth, history and config untouched.
+'{"origin":"http://127.0.0.1:18791","key":"fixture-only-not-a-real-key","testOnlyLocalOrigin":true}' | Set-Content -Encoding ASCII (Join-Path $app 'resources\tokenbots-native.json')
 ./tests/windows-native-runtime.ps1 -AppDirectory $app -ExistingProfile

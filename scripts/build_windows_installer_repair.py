@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-VERSION='2026112901'
+VERSION='2026120401'
 
 def build_login_repair(output):
     source=ROOT/'integrations/windows-codex'
@@ -26,7 +26,7 @@ def build_login_repair(output):
 
 def build(output):
     source=ROOT/'integrations/windows-codex'
-    readme='''TokenBots Windows 安装修复 2026112901
+    readme='''TokenBots Windows 安装修复 2026120401
 
 此包不含账号、密码或 API Key。用于修复原专属安装包，不能单独完成账号配置。
 已经安装但出现 401：完整解压后，直接运行 repair-login.cmd，无需原安装包，也无需重新下载 1 GB 客户端。
@@ -43,7 +43,8 @@ Key 有效时，工具会备份并修复原对话目录里的接入凭据。请�
 原包找不到时：登录 https://tokenbots.top/console，用原来的 Key 重新下载专属配置包，完整解压后运行。
 不要创建新 Key 来替代旧 Key；安装器用原来的 Key 识别已有配置和对话目录。
 
-本次包含 6.2 模型菜单和明确的 Key 失效提示，并保留绝对路径、缺文件提示和断点续传修复。基础应用仍为已适配的 26.1111.21308。
+本次包含 6.2 模型菜单、OTA 下载器修复和明确的 Key 失效提示，并保留绝对路径、缺文件提示和断点续传修复。基础应用仍为已适配的 26.1111.21308。
+已安装相同基础客户端时，正常 OTA 只更新组件和模型目录，不再重复下载约 1 GB 基础包。保存任务，检查并下载更新，然后完全退出和重开客户端。
 下载约 1 GB；显示进度，连接中断会续传，再次运行也继续已保存的进度。
 旧安装器的不同版本残缺文件不能拼接到新版包，首次使用新版需要下载匹配的基础包。
 网速慢也可用浏览器或下载管理器下载控制台显示的 MSIX 地址，把文件放到 install-native.cmd 旁边再运行，或拖到 install-native.cmd 上。
