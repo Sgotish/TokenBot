@@ -44,8 +44,8 @@ $cfg=Join-Path $profile 'config.toml'
 $package=Join-Path $env:RUNNER_TEMP 'same-base-update'
 New-Item -ItemType Directory -Force $package | Out-Null
 foreach($name in @('enable-ota.ps1','ota-client.cjs','update-existing.ps1')) { Copy-Item (Join-Path 'integrations/windows-codex/native-menu' $name) $package }
-Copy-Item tests/fixtures/menu-ota-2026120401.json (Join-Path $package 'ota-seed.json')
-node tests/ota-candidate-asset.cjs tests/fixtures/menu-ota-2026120401.json (Join-Path $package 'browser-asset.json')
+Copy-Item tests/fixtures/menu-ota-2026120501.json (Join-Path $package 'ota-seed.json')
+node tests/ota-candidate-asset.cjs tests/fixtures/menu-ota-2026120501.json (Join-Path $package 'browser-asset.json')
 if($LASTEXITCODE-ne 0){throw 'Candidate signature failed'}
 $asset=Get-Content -Raw (Join-Path $package 'browser-asset.json')|ConvertFrom-Json
 curl.exe --fail --silent --show-error --max-time 180 $asset.url -o (Join-Path $package 'browser-tools.zip')
@@ -59,13 +59,13 @@ $node=Join-Path $app 'resources\cua_node\bin\node.exe'
 if($LASTEXITCODE-ne 0){throw 'Previous shipped updater could not stage candidate'}
 & $node (Join-Path $app 'ota-client.cjs') apply $app
 if($LASTEXITCODE-ne 0){throw 'Previous shipped updater could not apply candidate'}
-if((Get-Content -Raw (Join-Path $ota 'installed')).Trim()-ne '2026120401'){throw 'New release was not applied'}
+if((Get-Content -Raw (Join-Path $ota 'installed')).Trim()-ne '2026120501'){throw 'New release was not applied'}
 if(@(Get-ChildItem (Join-Path $ota 'assets') -Filter '*.msix').Count){throw 'Same base was unnecessarily downloaded'}
 if((Get-FileHash $sentinel).Hash-ne $historyHash -or (Get-FileHash (Join-Path $profile 'auth.json')).Hash-ne $authHash){throw 'Authentication or conversation changed'}
 $catalog=Get-Content -Raw $oldCatalogPath|ConvertFrom-Json
 foreach($slug in @('gpt-6.2-sol','gpt-6.2-astra')){if($catalog.models.slug-notcontains $slug){throw '6.2 catalog did not reach the existing profile'}}
 if(-not([IO.File]::ReadAllText($cfg).Contains('model = "gpt-6.1-sol"'))){throw 'Existing model choice was changed'}
-@{sameBaseDownloadSkipped=$true;catalogApplied=$true;authPreserved=$true;historyPreserved=$true;customerDeviceTested=$false;release=2026120401}|ConvertTo-Json|Set-Content reports/ota-existing.json
+@{sameBaseDownloadSkipped=$true;catalogApplied=$true;authPreserved=$true;historyPreserved=$true;customerDeviceTested=$false;release=2026120501}|ConvertTo-Json|Set-Content reports/ota-existing.json
 # Route only the usage-menu fixture to loopback after the real update completed.
 # Leave the upgraded catalog, auth, history and config untouched.
 '{"origin":"http://127.0.0.1:18791","key":"fixture-only-not-a-real-key","testOnlyLocalOrigin":true}' | Set-Content -Encoding ASCII (Join-Path $app 'resources\tokenbots-native.json')

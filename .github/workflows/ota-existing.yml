@@ -18,6 +18,9 @@ jobs:
         with:
           python-version: '3.13'
       - run: node --test tests/windows-ota*.test.cjs tests/native-*.test.cjs
+      - name: Verify model catalog under Windows PowerShell ANSI code pages
+        shell: powershell
+        run: ./tests/windows-model-encoding.ps1
       - name: Update an existing catalog then verify the native menu
         shell: powershell
         run: ./tests/windows-ota-existing.ps1
@@ -27,4 +30,5 @@ jobs:
           name: windows-existing-ota
           path: |
             reports/ota-existing.json
+            reports/model-encoding.json
             reports/native-*
