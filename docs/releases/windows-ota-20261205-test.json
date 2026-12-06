@@ -1,0 +1,33 @@
+{
+  "model-encoding.json": {
+    "powershell": "5.1.26100.33822",
+    "codePages": [
+      {
+        "legacyParseFailed": true,
+        "legacyTextChanged": true,
+        "codePage": 936
+      },
+      {
+        "legacyParseFailed": true,
+        "legacyTextChanged": true,
+        "codePage": 950
+      },
+      {
+        "legacyParseFailed": false,
+        "legacyTextChanged": true,
+        "codePage": 1252
+      }
+    ],
+    "repeatedRepairStable": true,
+    "fixedCatalogByteExact": true,
+    "authAndHistoryPreserved": true
+  },
+  "ota-existing.json": {
+    "authPreserved": true,
+    "catalogApplied": true,
+    "release": 2026120501,
+    "customerDeviceTested": false,
+    "historyPreserved": true,
+    "sameBaseDownloadSkipped": true
+  }
+}
